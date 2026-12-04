@@ -23,8 +23,8 @@ DEBUG_AUDIO_DIR = OUTPUT_DIR / "debug_audio"
 # ----------------------------------------------------------------------------
 SAMPLE_RATE = 16000     # Whisper expects 16 kHz mono. Do not change.
 BLOCK_MS = 30           # audio is processed in blocks of 30 ms
-MIC_DEVICE = None       # None = system default mic. Otherwise put the device
-# number printed by tests/test_mic_levels.py
+MIC_DEVICE = None       # None = system default (auto-detect if unavailable);
+                        # otherwise set the input device number.
 
 # ----------------------------------------------------------------------------
 # Whisper (faster-whisper)

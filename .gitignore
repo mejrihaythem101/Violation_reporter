@@ -6,4 +6,6 @@ output/
 *.wav
 *.mp4
 .env
-.vscode/
+.vscode/*
+!.vscode/
+!.vscode/settings.json
