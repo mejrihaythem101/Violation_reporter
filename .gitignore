@@ -6,4 +6,4 @@ output/
 *.wav
 *.mp4
 .env
-.vscode/
+
