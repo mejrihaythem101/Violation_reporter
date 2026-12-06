@@ -15,15 +15,17 @@ How it works, in 3 layers:
   3. faster-whisper transcribes that utterance to English text.
 """
 import logging
+import math
 import queue
 import time
 import wave
 from collections import deque
-from typing import Iterator, Optional
+from typing import Iterator, Optional, Union
 
 import numpy as np
 import sounddevice as sd
 from faster_whisper import WhisperModel
+from scipy.signal import resample_poly
 
 import config
 from schemas import Utterance
@@ -46,10 +48,36 @@ def _save_wav(audio: np.ndarray, path) -> None:
         wf.writeframes(pcm.tobytes())
 
 
+def _resolve_input_device() -> Union[int, str]:
+    if config.MIC_DEVICE is not None:
+        return config.MIC_DEVICE
+
+    default_input = sd.default.device[0]
+    if default_input is not None and default_input >= 0:
+        info = sd.query_devices(default_input, "input")
+        if info["max_input_channels"] > 0:
+            return default_input
+
+    devices = sd.query_devices()
+    inputs = [(index, device) for index, device in enumerate(devices)
+              if device["max_input_channels"] > 0]
+    for index, device in inputs:
+        if "microphone" in device["name"].lower() or "mic" in device["name"].lower():
+            return index
+    if len(inputs) == 1:
+        return inputs[0][0]
+
+    available = ", ".join(f"{index}: {device['name']}"
+                          for index, device in inputs) or "none"
+    raise RuntimeError(
+        "No default microphone is selected and no unambiguous microphone "
+        f"was found. Set config.MIC_DEVICE. Available input devices: {available}"
+    )
+
+
 class SpeechToText:
     def __init__(self) -> None:
         self._block_s = config.BLOCK_MS / 1000
-        self._blocksize = int(config.SAMPLE_RATE * self._block_s)
         self._queue: "queue.Queue[tuple[float, np.ndarray]]" = queue.Queue()
         self._threshold = config.VAD_MIN_THRESHOLD
 
@@ -104,10 +132,18 @@ class SpeechToText:
         return " ".join(seg.text.strip() for seg in segments).strip()
 
     def _make_utterance(self, audio: np.ndarray, started_at: float,
-                        ended_at: float) -> Optional[Utterance]:
-        duration = len(audio) / config.SAMPLE_RATE
+                        ended_at: float, sample_rate: int) -> Optional[Utterance]:
+        duration = len(audio) / sample_rate
         if duration < config.MIN_UTTERANCE_S:
             return None
+
+        if sample_rate != config.SAMPLE_RATE:
+            divisor = math.gcd(sample_rate, config.SAMPLE_RATE)
+            audio = resample_poly(
+                audio,
+                config.SAMPLE_RATE // divisor,
+                sample_rate // divisor,
+            ).astype(np.float32, copy=False)
 
         t0 = time.time()
         text = self.transcribe(audio)
@@ -149,13 +185,18 @@ class SpeechToText:
         pre_blocks = config.PRE_ROLL_MS // config.BLOCK_MS
         end_blocks = max(1, config.VAD_END_SILENCE_MS // config.BLOCK_MS)
         max_blocks = int(config.MAX_UTTERANCE_S / self._block_s)
+        device = _resolve_input_device()
+        sample_rate = int(sd.query_devices(device, "input")["default_samplerate"])
+        blocksize = int(sample_rate * self._block_s)
+        log.info("Using microphone %r at %d Hz",
+                 sd.query_devices(device, "input")["name"], sample_rate)
 
         with sd.InputStream(
-            samplerate=config.SAMPLE_RATE,
+            samplerate=sample_rate,
             channels=1,
             dtype="float32",
-            blocksize=self._blocksize,
-            device=config.MIC_DEVICE,
+            blocksize=blocksize,
+            device=device,
             callback=self._audio_callback,
         ):
             self._calibrate()
@@ -191,6 +232,7 @@ class SpeechToText:
                         in_speech = False
                         speech = []
                         silence_run = 0
-                        utterance = self._make_utterance(audio, speech_start, speech_end)
+                        utterance = self._make_utterance(
+                            audio, speech_start, speech_end, sample_rate)
                         if utterance is not None:
                             yield utterance

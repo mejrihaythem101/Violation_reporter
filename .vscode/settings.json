@@ -1,4 +1,8 @@
 {
+<<<<<<< HEAD
   "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
   "python.terminal.activateEnvironment": true
+=======
+  "code-runner.runInTerminal": true
+>>>>>>> a9447b94a4872481ee8b8df88484bf4d59abcd81
 }
