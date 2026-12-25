@@ -2,6 +2,8 @@
 import logging
 import os
 import queue
+import subprocess
+import sys
 import threading
 import time
 from collections import deque
@@ -36,6 +38,7 @@ def save(frames):
         out.write(frame)
     out.release()
     print("Saved:", path)
+    subprocess.Popen([sys.executable, "detect_video.py", path])   # runs in background
 
 
 def main():
