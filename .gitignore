@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+models/
+output/
+videos/
+*.pt
+*.onnx
+*.wav
+*.mp4
+*.avi
+*.mov
+.env
+.vscode/*
+!.vscode/settings.json

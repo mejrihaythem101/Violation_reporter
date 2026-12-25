@@ -1,0 +1,8 @@
+# Python 3.12, 64-bit.  Install with:  pip install -r requirements.txt
+faster-whisper
+sounddevice
+numpy
+rapidfuzz
+scipy
+ultralytics
+opencv-python
