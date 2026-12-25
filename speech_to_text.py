@@ -17,6 +17,7 @@ How it works, in 3 layers:
 import logging
 import math
 import queue
+import threading
 import time
 import wave
 from collections import deque
@@ -169,7 +170,7 @@ class SpeechToText:
     # ------------------------------------------------------------------
     # Layer 2: voice activity detection + the public API
     # ------------------------------------------------------------------
-    def listen(self) -> Iterator[Utterance]:
+    def listen(self, stop_event: Optional[threading.Event] = None) -> Iterator[Utterance]:
         """
         Generator. Runs forever, yielding one Utterance each time the driver
         says something:
@@ -209,8 +210,12 @@ class SpeechToText:
             speech_start = 0.0
 
             log.info("Listening...")
-            while True:
-                t, block = self._queue.get()
+            while stop_event is None or not stop_event.is_set():
+                try:
+                    t, block = self._queue.get(
+                        timeout=0.1 if stop_event is not None else None)
+                except queue.Empty:
+                    continue
                 loud = _rms(block) > self._threshold
 
                 if not in_speech:

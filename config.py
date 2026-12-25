@@ -19,6 +19,13 @@ OUTPUT_DIR = BASE_DIR / "output"            # incident folders will go herepytho
 DEBUG_AUDIO_DIR = OUTPUT_DIR / "debug_audio"
 
 # ----------------------------------------------------------------------------
+# Video recording
+# ----------------------------------------------------------------------------
+VIDEO_PRE_ROLL_SECONDS = 10.0
+VIDEO_SEGMENT_SECONDS = 1.0
+VIDEO_TRIGGER_PHRASE = "take a photo"
+
+# ----------------------------------------------------------------------------
 # Microphone / audio input
 # ----------------------------------------------------------------------------
 SAMPLE_RATE = 16000     # Whisper expects 16 kHz mono. Do not change.
