@@ -88,6 +88,20 @@ DESCRIPTION_WINDOW_S = 15.0   # after the trigger, the driver has this long to d
 DESCRIPTION_GRACE_S = 4.0     # extra wait so the last sentence can finish being transcribed
 
 # ----------------------------------------------------------------------------
+# Video buffer (recorder.py)
+# ----------------------------------------------------------------------------
+PRE_EVENT_S = 5.0        # seconds kept from BEFORE you say the trigger
+BUFFER_SLACK_S = 25.0    # extra history, because transcription takes a moment
+JPEG_QUALITY = 90        # quality of the frames held in memory
+
+# ----------------------------------------------------------------------------
+# Choosing the violating car (target_selector.py)
+# ----------------------------------------------------------------------------
+MATCH_MIN_SCORE = 0.45   # below this, no car is marked red
+MATCH_MIN_FRAMES = 5     # ignore vehicles seen in fewer frames
+MATCH_WINDOW_S = 4.0     # position is judged this close to the trigger moment
+
+# ----------------------------------------------------------------------------
 # Computer vision (YOLO) and video input
 # ----------------------------------------------------------------------------
 # YOLO26 sizes:  n (nano) < s (small) < m (medium) < l (large) < x (extra large)

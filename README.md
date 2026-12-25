@@ -15,8 +15,8 @@ The human decides what is a violation; the software documents it.
 | Command parser (rules + fuzzy matching) | `command_parser.py`, `vocabulary.py` | done, 28 tests |
 | Link speech -> parser -> incident | `incident_builder.py`, `main.py` | done, 9 tests |
 | Vehicle detection + tracking (YOLO26) | `vehicle_tracker.py`, `video_source.py`, `drawing.py` | done, viewer tested |
-| Video buffer / clip saving | - | in progress |
-| Target selection (red box) | `target_selector.py` | in progress |
+| Video buffer / clip saving (with voice) | `recorder.py` | done |
+| Target selection (red box) | `target_selector.py`, `analyze.py` | done, tune on real footage |
 | Incident report (folder + spreadsheet) | `incident_report.py` | in progress |
 
 ## Setup (Windows, Python 3.12 64-bit)

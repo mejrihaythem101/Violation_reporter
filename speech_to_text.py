@@ -80,6 +80,8 @@ class SpeechToText:
         self._block_s = config.BLOCK_MS / 1000
         self._queue: "queue.Queue[tuple[float, np.ndarray]]" = queue.Queue()
         self._threshold = config.VAD_MIN_THRESHOLD
+        self.on_audio = None          # optional: receives every audio block (recorder)
+        self.sample_rate = config.SAMPLE_RATE
 
         log.info("Loading Whisper model '%s' (first run downloads it)...",
                  config.WHISPER_MODEL)
@@ -101,7 +103,10 @@ class SpeechToText:
             log.warning("Audio status: %s", status)
         # The callback fires when the block has just been captured, so the
         # block STARTED one block-length ago.
-        self._queue.put((time.time() - self._block_s, indata[:, 0].copy()))
+        started, block = time.time() - self._block_s, indata[:, 0].copy()
+        self._queue.put((started, block))
+        if self.on_audio:
+            self.on_audio(started, block, self.sample_rate)
 
     def _calibrate(self) -> None:
         """Measure background noise for a moment and set the speech threshold."""
@@ -188,6 +193,7 @@ class SpeechToText:
         device = _resolve_input_device()
         sample_rate = int(sd.query_devices(device, "input")["default_samplerate"])
         blocksize = int(sample_rate * self._block_s)
+        self.sample_rate = sample_rate
         log.info("Using microphone %r at %d Hz",
                  sd.query_devices(device, "input")["name"], sample_rate)
 

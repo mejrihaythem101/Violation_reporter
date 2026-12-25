@@ -6,3 +6,4 @@ rapidfuzz
 scipy
 ultralytics
 opencv-python
+imageio-ffmpeg
